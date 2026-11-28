@@ -1,0 +1,43 @@
+document.addEventListener("DOMContentLoaded", () => {
+    checkReminders();
+    setInterval(checkReminders, 60000); // Check reminders every minute
+});
+
+const reminders = [];
+
+function setReminder() {
+    const time = document.getElementById("reminderTime").value;
+    const text = document.getElementById("reminderText").value;
+
+    if (time && text) {
+        reminders.push({ time, text });
+        updateRemindersList();
+    }
+}
+
+function updateRemindersList() {
+    const list = document.getElementById("remindersList");
+    list.innerHTML = "";
+    reminders.forEach((reminder, index) => {
+        const item = document.createElement("li");
+        item.textContent = `${new Date(reminder.time).toLocaleString()} - ${reminder.text}`;
+        list.appendChild(item);
+    });
+}
+
+function checkReminders() {
+    const now = new Date().toISOString().slice(0, 16); 
+    reminders.forEach((reminder, index) => {
+        if (reminder.time === now) {
+            alert(`Reminder: ${reminder.text}`);
+            speakReminder(reminder.text);
+            reminders.splice(index, 1);
+            updateRemindersList();
+        }
+    });
+}
+
+function speakReminder(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(speech);
+}
